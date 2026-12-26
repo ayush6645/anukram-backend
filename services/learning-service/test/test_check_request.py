@@ -1,0 +1,34 @@
+import pytest
+from fastapi.routing import iter_route_contexts
+from httpx2 import Client, ConnectError, MockTransport, Response
+
+from main import app
+from services import identity
+
+
+@pytest.mark.parametrize("cookie", [{}, {"Cookie": "session=made-up"}, {"Cookie": "session=é".encode()}])
+def test_every_address_is_closed_to_visitors(browser, asha, cookie):
+    """Addresses added later are checked too, without changing this test."""
+    assert asha.get("/plans").status_code == 200  # her cookie must not work for the next visitor
+    addresses = [(method, route.path) for route in iter_route_contexts(app.routes) for method in route.methods]
+
+    answers = {browser.request(method, path, headers=cookie).status_code for method, path in addresses}
+
+    assert answers == {401}
+
+
+def test_changes_sent_by_another_website_are_refused(asha):
+    answer = asha.post("/plans", headers={"Origin": "https://another-website.example"})
+
+    assert answer.status_code == 403
+
+
+def no_answer(request):
+    raise ConnectError("identity-service is not running")
+
+
+@pytest.mark.parametrize("trouble", [no_answer, lambda request: Response(500)])
+def test_when_identity_service_is_in_trouble_nobody_gets_in(asha, monkeypatch, trouble):
+    monkeypatch.setattr(identity, "client", Client(base_url="http://identity", transport=MockTransport(trouble)))
+
+    assert asha.get("/plans").status_code == 503

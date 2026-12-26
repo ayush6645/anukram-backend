@@ -1,0 +1,65 @@
+# Runs all tests on GitHub, for every pull request and every change of main. Nothing here is private.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # one broken service does not hide another
+      matrix:
+        service: [identity-service, learning-service, ai-service]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: services/${{ matrix.service }}/requirements*.txt
+
+      - name: Settings for this test only
+        run: |
+          sed 's/PORT=$/PORT=5434/; s/PASSWORD=$/PASSWORD=test/; s/=$/=anukram/' .env.example > .env
+          sed 's/:PASSWORD@/:test@/' services/${{ matrix.service }}/.env.example > services/${{ matrix.service }}/.env
+
+      - name: New database with all migrations
+        run: docker compose up -d --wait --wait-timeout 120
+      - name: Everyone reaches only their own rows
+        run: docker compose exec -T database psql -U anukram -d anukram -f /tests/own_rows.sql
+
+      - name: Packages
+        run: pip install -r requirements-dev.txt
+        working-directory: services/${{ matrix.service }}
+      - name: Keep the sentiment model for the next run
+        if: matrix.service == 'ai-service'
+        uses: actions/cache@v6
+        with:
+          path: services/ai-service/models
+          key: sentiment-${{ hashFiles('services/ai-service/get_model.py') }}
+      - name: Sentiment model
+        if: matrix.service == 'ai-service'
+        run: python get_model.py
+        working-directory: services/ai-service
+
+      - name: Tests
+        run: python -m pytest -q
+        working-directory: services/${{ matrix.service }}
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: a deleted key still counts
+      - name: No private file and no key
+        run: |
+          if git log --all --name-only --format= | grep -E '(^|/)\.env$'; then echo "A private .env file is in git"; exit 1; fi
+          if git log --all -p | grep -qE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{36}|BEGIN [A-Z ]*PRIVATE KEY'; then echo "A key is in git"; exit 1; fi

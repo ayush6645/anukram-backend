@@ -1,0 +1,37 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "dollars_per_million": { "input": 0.30, "output": 2.50 },
+  "videos": [
+    {
+      "name": "sql",
+      "url": "https://www.youtube.com/watch?v=ifUC3Llo-FA",
+      "seconds": 577,
+      "questions": [
+        "Which tables does the bookstore database have?",
+        "Which author is missing from the INNER JOIN result, and why?",
+        "How do I find authors who have no books?",
+        "How does an index make a join faster?"
+      ]
+    },
+    {
+      "name": "excel-hindi",
+      "url": "https://www.youtube.com/watch?v=f-ciF8fqR8U",
+      "seconds": 443,
+      "questions": [
+        "VLOOKUP में कौन-कौन से arguments होते हैं, और हर एक का मतलब क्या है?",
+        "Which exact formula is typed in the first example, and what does it return?",
+        "How is XLOOKUP better than VLOOKUP?"
+      ]
+    },
+    {
+      "name": "interview",
+      "url": "https://www.youtube.com/watch?v=rUhiG9sTNFc",
+      "seconds": 282,
+      "questions": [
+        "What are the parts of a good answer, in the right order?",
+        "What should I avoid when I answer this question?",
+        "What should I say when they ask about my expected salary?"
+      ]
+    }
+  ]
+}
