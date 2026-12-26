@@ -1,3 +1,4 @@
+import pytest
 from fastapi import Depends, FastAPI
 from fastapi.routing import iter_route_contexts
 from fastapi.testclient import TestClient
@@ -38,3 +39,11 @@ def test_changes_sent_by_another_website_are_refused(browser, asha):
 
     assert answer.status_code == 403
     assert browser.get("/me").status_code == 200  # she is still signed in
+
+
+@pytest.mark.parametrize("key", ["", "made-up", "é".encode()])
+def test_only_our_website_may_call_this_service(browser, asha, key):
+    browser.post("/sign-up", json=asha)
+
+    assert browser.get("/me", headers={"X-Website-Key": key}).status_code == 403
+    assert browser.post("/sign-in", json=asha, headers={"X-Website-Key": key}).status_code == 403

@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     database_url: SecretStr
     website_url: str  # changes are accepted only from this website
+    website_key: SecretStr  # only our website and services know it; anyone else is refused
     identity_url: str  # where identity-service answers
     gemini_api_key: SecretStr
     gemini_model: str

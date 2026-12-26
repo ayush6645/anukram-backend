@@ -12,6 +12,7 @@ from database import pool, transaction
 from main import app
 from services import ai, identity, youtube
 
+OUR_WEBSITE = {"Origin": settings.website_url, "X-Website-Key": settings.website_key.get_secret_value()}
 SIGNED_IN = {}  # cookie -> user id
 NOTES = [
     {"time": "00:00", "said": "Why joins matter.", "on_screen": ""},
@@ -100,7 +101,7 @@ def you_tube(monkeypatch):
 @pytest.fixture
 def browser():
     """A visitor on our own website."""
-    return TestClient(app, headers={"Origin": settings.website_url})
+    return TestClient(app, headers=OUR_WEBSITE)
 
 
 @pytest.fixture
@@ -117,7 +118,7 @@ def ravi():
 def sign_in() -> TestClient:
     cookie = f"session={uuid4()}"
     SIGNED_IN[cookie] = str(uuid4())
-    return TestClient(app, headers={"Origin": settings.website_url, "Cookie": cookie})
+    return TestClient(app, headers=OUR_WEBSITE | {"Cookie": cookie})
 
 
 @pytest.fixture

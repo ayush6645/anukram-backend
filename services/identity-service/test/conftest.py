@@ -9,6 +9,8 @@ from config import settings
 from database import pool
 from main import app
 
+OUR_WEBSITE = {"Origin": settings.website_url, "X-Website-Key": settings.website_key.get_secret_value()}
+
 
 @pytest.fixture(scope="session", autouse=True)
 def running_app():
@@ -21,7 +23,7 @@ def running_app():
 def browser():
     """A new visitor on our own website."""
     address = str(IPv4Address(getrandbits(32)))
-    return TestClient(app, base_url="https://testserver", headers={"Origin": settings.website_url, "X-Real-IP": address})
+    return TestClient(app, base_url="https://testserver", headers=OUR_WEBSITE | {"X-Real-IP": address})
 
 
 @pytest.fixture

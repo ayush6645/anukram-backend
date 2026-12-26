@@ -1,0 +1,6 @@
+# Only these files go to Google Cloud. Never .env.
+/*
+!/Dockerfile
+!/requirements.txt
+!/src
+__pycache__/

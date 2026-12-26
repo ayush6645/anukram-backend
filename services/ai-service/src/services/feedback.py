@@ -9,7 +9,7 @@ log = logging.getLogger("uvicorn.error")
 
 
 def judge_comment(user_id: UUID, lesson_id: UUID, youtube_id: str, comment: str) -> None:
-    """Runs after the answer is sent. The feedback itself is already saved, so trouble here loses nothing."""
+    """The feedback itself is already saved, so trouble here loses nothing."""
     try:
         result = sentiment.judge(comment)
     except Exception:

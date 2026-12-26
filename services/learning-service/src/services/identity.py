@@ -6,6 +6,8 @@ from config import settings
 
 client = Client(
     base_url=settings.identity_url,
+    headers={"X-Website-Key": settings.website_key.get_secret_value()},
+    timeout=30,  # it may have to start first
     trust_env=False,  # the cookie never goes through a proxy
     limits=Limits(max_keepalive_connections=0),  # a kept connection may close just when we use it
 )

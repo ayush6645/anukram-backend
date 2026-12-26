@@ -13,6 +13,7 @@ pool = ConnectionPool(
     kwargs={"row_factory": dict_row},
     check=ConnectionPool.check_connection,  # so a database restart does not break the next request
     max_size=10,  # reading a video keeps one busy for some seconds
+    min_size=1,  # opens more only when needed, so that the service starts fast
     open=False,
 )
 

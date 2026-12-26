@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from dotenv import dotenv_values
 from httpx2 import AsyncClient, HTTPError
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
@@ -13,6 +14,7 @@ from starlette.staticfiles import StaticFiles
 ROOT = Path(__file__).parent.parent.parent
 WEBSITE = ROOT / "anukram-web"
 SERVICES = {"identity": "http://127.0.0.1:5301", "learning": "http://127.0.0.1:5302", "ai": "http://127.0.0.1:5303"}
+WEBSITE_KEY = dotenv_values(ROOT / "anukram-backend" / "services" / "identity-service" / ".env")["WEBSITE_KEY"]
 PASSED_ON = ("cookie", "origin", "content-type")
 
 
@@ -22,6 +24,7 @@ async def service(request: Request) -> Response:
     if not address:
         return Response(status_code=404)
     headers = {name: request.headers[name] for name in PASSED_ON if name in request.headers}
+    headers["x-website-key"] = WEBSITE_KEY
     headers["x-real-ip"] = request.client.host  # ours, never one that the visitor sent
     # A new client for each request, so that it never remembers a cookie of someone else.
     async with AsyncClient(base_url=address, timeout=600, trust_env=False) as client:

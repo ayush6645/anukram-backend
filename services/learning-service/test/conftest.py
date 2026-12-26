@@ -9,6 +9,7 @@ from database import pool, transaction
 from main import app
 from services import identity
 
+OUR_WEBSITE = {"Origin": settings.website_url, "X-Website-Key": settings.website_key.get_secret_value()}
 SIGNED_IN = {}  # cookie -> user id
 
 
@@ -31,7 +32,7 @@ def running_app():
 @pytest.fixture
 def browser():
     """A visitor on our own website."""
-    return TestClient(app, headers={"Origin": settings.website_url})
+    return TestClient(app, headers=OUR_WEBSITE)
 
 
 @pytest.fixture
@@ -48,6 +49,6 @@ def someone_signed_in():
     """The browser of a new person. Their plans are deleted after the test."""
     user_id, cookie = str(uuid4()), f"session={uuid4()}"
     SIGNED_IN[cookie] = user_id
-    yield TestClient(app, headers={"Origin": settings.website_url, "Cookie": cookie})
+    yield TestClient(app, headers=OUR_WEBSITE | {"Cookie": cookie})
     with transaction(user_id) as db:
         db.execute("delete from learning.plans")  # the database deletes only this person's

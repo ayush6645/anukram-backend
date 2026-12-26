@@ -32,3 +32,8 @@ def test_when_identity_service_is_in_trouble_nobody_gets_in(asha, monkeypatch, t
     monkeypatch.setattr(identity, "client", Client(base_url="http://identity", transport=MockTransport(trouble)))
 
     assert asha.post("/plans", json={}).status_code == 503
+
+
+@pytest.mark.parametrize("key", ["", "made-up", "é".encode()])
+def test_only_our_website_may_call_this_service(asha, key):
+    assert asha.post("/plans", json={}, headers={"X-Website-Key": key}).status_code == 403

@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     database_url: SecretStr
     website_url: str  # changes are accepted only from this website
+    website_key: SecretStr  # only our website and services know it; anyone else is refused
     session_days: int  # how long a sign-in lasts
     sign_in_tries: int  # wrong passwords allowed for one email
     visitor_tries: int  # sign-ins and sign-ups allowed for one internet connection
