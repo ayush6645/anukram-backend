@@ -1,4 +1,4 @@
-"""Saves real answers of our AI for "Try the demo" on the website. Start the app with try/start.py first.
+"""Saves real answers of our AI for "Try the demo" on the website. Start the services and the website first.
 
 Run: services/ai-service/.venv/Scripts/python.exe try/record_demo.py
 """
@@ -12,7 +12,7 @@ from uuid import uuid4
 from httpx2 import Client
 
 WEBSITE = "http://localhost:3400"
-FILE = Path(__file__).parent.parent.parent / "anukram-web" / "media" / "demo.json"
+FILE = Path(__file__).parent.parent.parent / "anukram-web" / "app" / "services" / "demo" / "answers.json"
 ANSWERS = {"topic": "SQL for a data job", "level": "new", "weeks": 2, "minutes_per_day": 25, "study_days": [1, 2, 3, 4, 5, 6], "video_language": "en"}
 QUESTIONS = ["Explain it with a simple example", "What are the most important points?", "What do people get wrong here?"]
 TRIES = 6

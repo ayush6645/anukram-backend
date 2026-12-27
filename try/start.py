@@ -1,4 +1,4 @@
-"""Starts everything on this computer without Docker, to try it out. Only this computer can connect.
+"""Starts the database and the three services on this computer, without Docker. Only this computer can connect.
 
 Run: services/ai-service/.venv/Scripts/python.exe try/start.py   Stop: Ctrl+C
 """
@@ -64,7 +64,6 @@ try:
     for service, port in SERVICES.items():
         command = [python(service), "-m", "uvicorn", "main:app", "--app-dir", "src", "--port", str(port)]
         running.append(subprocess.Popen(command, cwd=ROOT / "services" / f"{service}-service"))
-    running.append(subprocess.Popen([python("ai"), "-m", "uvicorn", "website:app", "--port", "3400"], cwd=HERE))
     running[-1].wait()
 except KeyboardInterrupt:
     pass

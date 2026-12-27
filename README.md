@@ -8,15 +8,15 @@ anukram turns a topic into a study plan with videos, summaries, quizzes and answ
 | `services/learning-service` | Plans, lessons and notes |
 | `services/ai-service` | Everything with AI and YouTube. Only this one has their keys |
 | `database` | PostgreSQL tables, in numbered files, and a test that users reach only their own rows |
-| `try` | Starts everything on a Windows computer, without Docker |
+| `try` | Starts the database and the services on a Windows computer, without Docker |
 
 ## Start
 
 1. Copy each `.env.example` to `.env` and fill it in. `.env` is private and never goes into git.
 2. In each service: `python -m venv .venv`, then `.venv/Scripts/pip install -r requirements-dev.txt`.
 3. In `services/ai-service`: `.venv/Scripts/python get_model.py`.
-4. `services/ai-service/.venv/Scripts/python.exe try/start.py`, then open http://localhost:3400.
-   The website is in its own repo, [anukram-web](https://github.com/ayush6645/anukram-web), and must be in the folder next to this one.
+4. `services/ai-service/.venv/Scripts/python.exe try/start.py`
+5. The website is in its own repo, [anukram-web](https://github.com/ayush6645/anukram-web). Start it as its README says, and open http://localhost:3400.
 
 ## Test
 
