@@ -13,6 +13,12 @@ def add_user(db: Connection, name: str, email: str, password_hash: str) -> dict 
     ).fetchone()
 
 
+def count_users(db: Connection) -> int:
+    """Sign-ups wait for each other from here on, so that two cannot take the last place."""
+    db.execute("lock table identity.users in share row exclusive mode")
+    return db.execute("select count(*) from identity.users").fetchone()["count"]
+
+
 def find_user(db: Connection, email: str) -> dict | None:
     return db.execute("select id, password_hash from identity.users where email = %s", (email,)).fetchone()
 

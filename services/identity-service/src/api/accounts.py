@@ -10,7 +10,10 @@ router = APIRouter()
 
 @router.post("/sign-up", status_code=204)
 def sign_up(new: SignUp, response: Response) -> None:
-    token = accounts.sign_up(new.name, new.email, new.password)
+    try:
+        token = accounts.sign_up(new.name, new.email, new.password)
+    except accounts.NoPlaceError:
+        raise HTTPException(403, "All places are taken right now. You can still try the demo.")
     if not token:
         raise HTTPException(409, "This email already has an account.")
     set_cookie(response, token)

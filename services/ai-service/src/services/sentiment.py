@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from threading import Lock
@@ -18,6 +19,7 @@ def judge(comment: str) -> str:
 
 
 def run_model(comment: str) -> str:
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # onnxruntime sends nothing to Microsoft
     # Imported here, so that only the short process loads them.
     import numpy
     from onnxruntime import InferenceSession

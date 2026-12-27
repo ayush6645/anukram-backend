@@ -18,10 +18,16 @@ class TooManyTriesError(Exception):
     """Too many wrong passwords for this email. Even the right one has to wait."""
 
 
+class NoPlaceError(Exception):
+    """All accounts are taken."""
+
+
 def sign_up(name: str, email: str, password: str) -> str | None:
     """Gives a cookie token, or nothing when the email already has an account."""
     password_hash = passwords.hash(password)
     with pool.connection() as db:
+        if accounts.count_users(db) >= settings.max_accounts:
+            raise NoPlaceError
         user = accounts.add_user(db, name, email, password_hash)
         return start_session(db, user["id"]) if user else None
 

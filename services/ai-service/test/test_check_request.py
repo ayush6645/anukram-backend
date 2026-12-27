@@ -1,6 +1,6 @@
 import pytest
 from fastapi.routing import iter_route_contexts
-from httpx2 import Client, ConnectError, MockTransport, Response
+from httpx2 import Client, ConnectError, MockTransport, Request, Response
 
 from main import app
 from services import identity
@@ -37,3 +37,16 @@ def test_when_identity_service_is_in_trouble_nobody_gets_in(asha, monkeypatch, t
 @pytest.mark.parametrize("key", ["", "made-up", "é".encode()])
 def test_only_our_website_may_call_this_service(asha, key):
     assert asha.post("/plans", json={}, headers={"X-Website-Key": key}).status_code == 403
+
+
+def test_on_google_cloud_we_show_our_pass(asha, monkeypatch):
+    """Google lets only our own services reach identity-service."""
+    seen = []
+    ask = lambda request: seen.append(request.headers.get("authorization")) or Response(401)
+    monkeypatch.setattr(identity, "client", Client(base_url="http://identity", transport=MockTransport(ask)))
+    monkeypatch.setattr(identity, "ON_GOOGLE", True)
+    monkeypatch.setattr(identity, "get", lambda *_, **__: Response(200, text="our-pass", request=Request("GET", "http://google")))
+
+    asha.post("/plans", json={})
+
+    assert seen == ["Bearer our-pass"]
